@@ -4,7 +4,7 @@ set -e
 # Jenkins Installation script for linux
 # all the links are from offical jenkins documents
 # 
-# The Script require 'root' or 'sudo' access to run.
+# The Script require 'sudo' access to run.
 # - Attempts to detect your linux distribution and version and configure your package
 #
 # - Install dependencies and recommendations without asking for confirmation.
@@ -12,6 +12,13 @@ set -e
 # - Install latest stable release of jenkins.
 #
 
+# Stop the script if not running as root with sudo
+if [[ "$EUID" -ne 0 ]]; then
+  echo "Error: Please run this script with sudo or as root." >&2
+  exit 1
+fi
+
+# Detect the Linux distribution and version
 if [ -f /etc/os-release ]; then
     . /etc/os-release
 else
