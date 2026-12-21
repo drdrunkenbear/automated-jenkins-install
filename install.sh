@@ -1,0 +1,63 @@
+#!/bin/sh
+set -e
+
+# Jenkins Installation script for linux
+# all the links are from offical jenkins documents
+# 
+# The Script require 'root' or 'sudo' access to run.
+# - Attempts to detect your linux distribution and version and configure your package
+#
+# - Install dependencies and recommendations without asking for confirmation.
+#
+# - Install latest stable release of jenkins.
+#
+
+if [ -f /etc/os-release ]; then
+    . /etc/os-release
+else
+    echo "Cannot detect Linux distribution: /etc/os-release not found."
+    exit 1
+fi
+
+
+PACKAGES="fontconfig jenkins"
+
+#Systemd service
+JENKINS_SERVICE="sudo systemctl enable jenkins && sudo systemctl start jenkins"
+
+#Debian Based Distro
+DEB_PACK="openjdk-21-jre"
+DEB_REPO_KEY="https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key"
+DEB_REPO="https://pkg.jenkins.io/debian-stable"
+
+#RPM Based Distro
+RPM_PACK="java-21-openjdk"
+RPM_REPO="https://pkg.jenkins.io/rpm-stable/jenkins.repo"
+
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+  /etc/apt/sources.list.d/jenkins.list > /dev/null
+
+echo "Detected distribution: $NAME ($ID)"
+
+case "$ID" in
+	fedora|rhel|centos|rocky|almalinux)
+		echo "Using dnf..."
+		sudo wget -O /etc/yum.repos.d/jenkins.repo $RPM_REPO
+		sudo dnf install -y $PACKAGES $RPM_PACK
+		sudo systemctl daemon-reload
+		$JENKINS_SERVICE;;
+	
+	ubuntu|debian|linuxmint|pop)
+		echo "Using apt..."
+		sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc $DEB_REPO_KEY
+		echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" $DEB_REPO binary/ | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+		sudo apt update -y
+		sudo apt install $PACKAGES $DEB_PACK
+		$JENKINS_SERVICE;;
+	*)
+		echo "Unsupported distribution: $ID"
+		exit 1
+		;;
+esac
+
