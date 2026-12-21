@@ -23,7 +23,9 @@ fi
 PACKAGES="fontconfig jenkins"
 
 #Systemd service
-JENKINS_SERVICE="sudo systemctl enable jenkins && sudo systemctl start jenkins"
+start_jenkins() {
+    sudo systemctl enable jenkins && sudo systemctl start jenkins
+}
 
 #Debian Based Distro
 DEB_PACK="openjdk-21-jre"
@@ -47,7 +49,7 @@ case "$ID" in
 		sudo dnf update -y
 		sudo dnf install -y $PACKAGES $RPM_PACK
 		sudo systemctl daemon-reload
-		$JENKINS_SERVICE;;
+		start_jenkins;;
 	
 	ubuntu|debian|linuxmint|pop)
 		echo "Using apt..."
@@ -55,7 +57,7 @@ case "$ID" in
 		echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" $DEB_REPO binary/ | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
 		sudo apt update -y
 		sudo apt install -y $PACKAGES $DEB_PACK
-		$JENKINS_SERVICE;;
+		start_jenkins;;
 	*)
 		echo "Unsupported distribution: $ID"
 		exit 1
