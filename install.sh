@@ -65,3 +65,8 @@ case "$ID" in
 		;;
 esac
 
+#print the initial admin password
+echo "Initial admin password:"
+cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
