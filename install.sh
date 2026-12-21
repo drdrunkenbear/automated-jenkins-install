@@ -26,6 +26,22 @@ else
     exit 1
 fi
 
+#Check for systemd
+if ! command -v systemctl &> /dev/null; then
+    echo "Error: systemd is not installed or not available."
+    exit 1
+fi
+
+
+#Debian Based Distro
+DEB_PACK="openjdk-21-jre"
+DEB_REPO_KEY="https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key"
+DEB_REPO="https://pkg.jenkins.io/debian-stable"
+
+#RPM Based Distro
+RPM_PACK="java-21-openjdk"
+RPM_REPO="https://pkg.jenkins.io/rpm-stable/jenkins.repo"
+
 #Pre-req packages
 PRE_REQ="wget"
 
@@ -36,15 +52,6 @@ PACKAGES="fontconfig jenkins"
 start_jenkins() {
     sudo systemctl enable jenkins && sudo systemctl start jenkins
 }
-
-#Debian Based Distro
-DEB_PACK="openjdk-21-jre"
-DEB_REPO_KEY="https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key"
-DEB_REPO="https://pkg.jenkins.io/debian-stable"
-
-#RPM Based Distro
-RPM_PACK="java-21-openjdk"
-RPM_REPO="https://pkg.jenkins.io/rpm-stable/jenkins.repo"
 
 echo "Detected distribution: $NAME ($ID)"
 
@@ -72,6 +79,7 @@ case "$ID" in
 		;;
 esac
 
+echo "Jenkins installation completed successfully. You can access Jenkins at http://localhost:8080 or http://<your-server-ip>:8080"
 #print the initial admin password
 echo "Initial admin password:"
 cat /var/lib/jenkins/secrets/initialAdminPassword
