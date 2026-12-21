@@ -44,6 +44,7 @@ case "$ID" in
 	fedora|rhel|centos|rocky|almalinux)
 		echo "Using dnf..."
 		sudo wget -O /etc/yum.repos.d/jenkins.repo $RPM_REPO
+		sudo dnf update -y
 		sudo dnf install -y $PACKAGES $RPM_PACK
 		sudo systemctl daemon-reload
 		$JENKINS_SERVICE;;
@@ -53,7 +54,7 @@ case "$ID" in
 		sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc $DEB_REPO_KEY
 		echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" $DEB_REPO binary/ | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
 		sudo apt update -y
-		sudo apt install $PACKAGES $DEB_PACK
+		sudo apt install -y $PACKAGES $DEB_PACK
 		$JENKINS_SERVICE;;
 	*)
 		echo "Unsupported distribution: $ID"
