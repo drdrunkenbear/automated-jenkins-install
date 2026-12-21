@@ -19,7 +19,10 @@ else
     exit 1
 fi
 
+#Pre-req packages
+PRE_REQ="wget"
 
+#Common
 PACKAGES="fontconfig jenkins"
 
 #Systemd service
@@ -41,6 +44,7 @@ echo "Detected distribution: $NAME ($ID)"
 case "$ID" in
 	fedora|rhel|centos|rocky|almalinux)
 		echo "Using dnf..."
+		sudo dnf install -y $PRE_REQ
 		sudo wget -O /etc/yum.repos.d/jenkins.repo $RPM_REPO
 		sudo dnf update -y
 		sudo dnf install -y $PACKAGES $RPM_PACK
@@ -49,6 +53,7 @@ case "$ID" in
 	
 	ubuntu|debian|linuxmint|pop)
 		echo "Using apt..."
+		sudo apt install -y $PRE_REQ
 		sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc $DEB_REPO_KEY
 		echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" $DEB_REPO binary/ | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
 		sudo apt update -y
