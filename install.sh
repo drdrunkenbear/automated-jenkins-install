@@ -36,10 +36,6 @@ DEB_REPO="https://pkg.jenkins.io/debian-stable"
 RPM_PACK="java-21-openjdk"
 RPM_REPO="https://pkg.jenkins.io/rpm-stable/jenkins.repo"
 
-echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
-  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
-  /etc/apt/sources.list.d/jenkins.list > /dev/null
-
 echo "Detected distribution: $NAME ($ID)"
 
 case "$ID" in
